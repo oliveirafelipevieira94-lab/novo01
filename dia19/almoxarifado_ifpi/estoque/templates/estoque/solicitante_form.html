@@ -1,0 +1,43 @@
+{% extends 'estoque/base.html' %}
+{% block content %}
+<div class="card" style="max-width: 650px; margin: 0 auto 1.5rem auto;">
+    <h2>Cadastrar Conta de Usuário</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-verde">Cadastrar Conta</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Contas Cadastradas no Sistema</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Usuário (Login)</th>
+                    <th>Setor de Lotação</th>
+                    <th>Perfil</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perfil in perfis %}
+                <tr>
+                    <td>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</td>
+                    <td><strong>{{ perfil.usuario.username }}</strong></td>
+                    <td>{{ perfil.setor }}</td>
+                    <td>{{ perfil.get_tipo_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

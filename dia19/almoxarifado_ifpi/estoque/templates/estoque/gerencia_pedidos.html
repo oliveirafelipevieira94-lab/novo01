@@ -1,0 +1,98 @@
+{% extends 'estoque/base.html' %}
+{% block content %}
+<div class="card">
+    <h2>Pedidos Pendentes de Atendimento</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Data</th>
+                    <th>Solicitante / Setor</th>
+                    <th>Material (Saldo Atual)</th>
+                    <th>Qtd. Pedida</th>
+                    <th>Justificativa</th>
+                    <th>Decisão</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pendentes %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td>{{ p.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <strong>{{ p.solicitante.get_full_name|default:p.solicitante.username }}</strong><br>
+                        <small>{{ p.setor_solicitante }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ p.material.nome }}</strong><br>
+                        <small>Estoque atual: <strong>{{ p.material.saldo }} {{ p.material.unidade_medida }}</strong></small>
+                    </td>
+                    <td><strong>{{ p.quantidade }}</strong></td>
+                    <td>{{ p.justificativa }}</td>
+                    <td style="min-width: 240px;">
+                        <form action="{% url 'atender_pedido' p.id %}" method="post" style="margin-bottom: 0.5rem;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-verde btn-sm" style="width: 100%;">Atender e Dar Baixa</button>
+                        </form>
+                        <form action="{% url 'recusar_pedido' p.id %}" method="post" style="display: flex; gap: 0.25rem;">
+                            {% csrf_token %}
+                            <input type="text" name="motivo_recusa" placeholder="Motivo da recusa..." required style="padding: 0.3rem; font-size: 0.85rem;">
+                            <button type="submit" class="btn btn-vermelho btn-sm">Recusar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 1.5rem;">Nenhum pedido pendente no momento.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Últimos Pedidos Processados</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Solicitante / Setor</th>
+                    <th>Material</th>
+                    <th>Qtd.</th>
+                    <th>Status</th>
+                    <th>Responsável pela Decisão</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in finalizados %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td>{{ p.solicitante.get_full_name|default:p.solicitante.username }} ({{ p.setor_solicitante.sigla }})</td>
+                    <td>{{ p.material.nome }}</td>
+                    <td>{{ p.quantidade }}</td>
+                    <td>
+                        {% if p.status == 'ATENDIDO' %}
+                            <span class="badge-atendido">Atendido</span>
+                        {% else %}
+                            <span class="badge-recusado">Recusado</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ p.decidido_por.get_full_name|default:p.decidido_por.username }}</strong>
+                        em {{ p.data_decisao|date:"d/m/Y H:i" }}
+                        {% if p.motivo_recusa %}<br><small style="color: #CD191E;">Motivo: {{ p.motivo_recusa }}</small>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">Nenhum histórico registrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

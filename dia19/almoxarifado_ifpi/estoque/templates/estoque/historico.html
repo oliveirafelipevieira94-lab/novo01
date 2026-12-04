@@ -1,0 +1,42 @@
+{% extends 'estoque/base.html' %}
+{% block content %}
+<div class="card">
+    <h2>Histórico de Movimentações (Entradas e Saídas)</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Tipo</th>
+                    <th>Material</th>
+                    <th>Qtd.</th>
+                    <th>Responsável pelo Registro</th>
+                    <th>Detalhes / Destino</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mov in movimentacoes %}
+                <tr>
+                    <td>{{ mov.data|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if mov.tipo == 'ENTRADA' %}
+                            <span class="status-disponivel">Entrada</span>
+                        {% else %}
+                            <span class="status-sem-estoque">Saída</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ mov.material.codigo }}</strong> - {{ mov.material.nome }}</td>
+                    <td><strong>{{ mov.quantidade }}</strong></td>
+                    <td>{{ mov.responsavel.get_full_name|default:mov.responsavel.username }}</td>
+                    <td>{{ mov.observacao|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">Nenhuma movimentação registrada.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

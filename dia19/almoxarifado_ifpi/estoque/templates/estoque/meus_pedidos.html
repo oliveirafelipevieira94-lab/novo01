@@ -1,0 +1,60 @@
+{% extends 'estoque/base.html' %}
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin-bottom: 0; border: none;">Minhas Solicitações</h2>
+        <a href="{% url 'criar_pedido' %}" class="btn btn-verde btn-sm">+ Nova Solicitação</a>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Data</th>
+                    <th>Material</th>
+                    <th>Qtd.</th>
+                    <th>Justificativa</th>
+                    <th>Status</th>
+                    <th>Análise da Gerência</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pedidos %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td>{{ p.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                    <td><strong>{{ p.material.codigo }}</strong> - {{ p.material.nome }}</td>
+                    <td>{{ p.quantidade }} {{ p.material.unidade_medida }}</td>
+                    <td>{{ p.justificativa }}</td>
+                    <td>
+                        {% if p.status == 'PENDENTE' %}
+                            <span class="badge-pendente">Pendente</span>
+                        {% elif p.status == 'ATENDIDO' %}
+                            <span class="badge-atendido">Atendido</span>
+                        {% else %}
+                            <span class="badge-recusado">Recusado</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if p.decidido_por %}
+                            <small>
+                                Por: <strong>{{ p.decidido_por.get_full_name|default:p.decidido_por.username }}</strong><br>
+                                Em: {{ p.data_decisao|date:"d/m/Y H:i" }}
+                                {% if p.motivo_recusa %}<br><span style="color: #CD191E;">Motivo: {{ p.motivo_recusa }}</span>{% endif %}
+                            </small>
+                        {% else %}
+                            <small style="color: #627d98;">Aguardando análise</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 1.5rem;">Você ainda não realizou nenhuma solicitação.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

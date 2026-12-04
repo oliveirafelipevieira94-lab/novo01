@@ -1,0 +1,66 @@
+{% extends 'estoque/base.html' %}
+{% block content %}
+<div class="card">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+        <h2 style="margin-bottom: 0; border: none;">Catálogo de Materiais</h2>
+        {% if user.is_superuser or user.perfil.is_gerencia %}
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'cadastrar_material' %}" class="btn btn-verde btn-sm">+ Novo Material</a>
+            <a href="{% url 'registrar_entrada' %}" class="btn btn-outline btn-sm">+ Registrar Entrada</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <form method="get" style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar por nome ou código do material..." style="flex: 1; min-width: 220px;">
+        <button type="submit" class="btn btn-verde">Buscar</button>
+        {% if busca %}
+            <a href="{% url 'catalogo' %}" class="btn btn-outline">Limpar</a>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Material</th>
+                    <th>Categoria</th>
+                    <th>Unidade</th>
+                    <th>Saldo</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in materiais %}
+                <tr>
+                    <td><strong>{{ m.codigo }}</strong></td>
+                    <td>{{ m.nome }}</td>
+                    <td>{{ m.categoria }}</td>
+                    <td>{{ m.unidade_medida }}</td>
+                    <td><strong>{{ m.saldo }}</strong></td>
+                    <td>
+                        {% if m.saldo > 0 %}
+                            <span class="status-disponivel">Disponível</span>
+                        {% else %}
+                            <span class="status-sem-estoque">Sem estoque</span>
+                        {% endif %}
+                    </td>
+                    <td style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                        <a href="{% url 'criar_pedido' %}?material={{ m.id }}" class="btn btn-verde btn-sm">Solicitar</a>
+                        {% if user.is_superuser or user.perfil.is_gerencia %}
+                            <a href="{% url 'editar_material' m.id %}" class="btn btn-outline btn-sm">Editar</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 1.5rem;">Nenhum material encontrado no catálogo.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

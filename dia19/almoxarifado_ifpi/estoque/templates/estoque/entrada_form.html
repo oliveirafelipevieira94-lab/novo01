@@ -1,0 +1,23 @@
+{% extends 'estoque/base.html' %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2>Registrar Entrada no Estoque</h2>
+    <p style="margin-bottom: 1rem; font-size: 0.9rem; color: #486581;">
+        Responsável pelo registro: <strong>{{ user.get_full_name|default:user.username }}</strong>
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="btn btn-verde">Confirmar Entrada</button>
+            <a href="{% url 'catalogo' %}" class="btn btn-outline">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
